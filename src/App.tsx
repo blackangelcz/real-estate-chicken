@@ -271,7 +271,7 @@ export default function App() {
           <span className="h-8 w-px bg-white/25 md:h-9" />
           <span className="flex flex-col leading-tight">
             <span className="font-display text-base tracking-[0.12em] md:text-xl">
-              ALEXANDER REYES
+              ANGELO JE BŮH
             </span>
             <span className="text-[9px] tracking-[0.35em] text-white/60 md:text-[10px] md:tracking-[0.42em]">
               REAL ESTATE
@@ -415,7 +415,7 @@ export default function App() {
                 AR
               </span>
               <span className="flex flex-col leading-tight">
-                <span className="text-[13px] font-medium md:text-[15px]">ALEXANDER REYES</span>
+                <span className="text-[13px] font-medium md:text-[15px]">ANGELO JE BŮH</span>
                 <span className="text-[11px] text-white/60 md:text-[12px]">
                   Tvůj realitní partner
                 </span>
