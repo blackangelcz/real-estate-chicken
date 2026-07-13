@@ -1,9 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@200;300;400;500&display=swap');
 @import 'tailwindcss';
 
 @theme {
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Inter', system-ui, sans-serif;
+
+  --color-ink: #05070c;
+  --color-ink-soft: #0b1018;
+  --color-gold: #d9b779;
+  --color-gold-dim: #9c8354;
+  --color-champagne: #eadfcb;
 }
 
 html,
@@ -11,18 +17,33 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  background: #05070d;
+  background: var(--color-ink);
+  color: #fff;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* vlastní kurzor přebírá roli šipky (na dotyku se schová a vrátí se systémový) */
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: none;
+  }
+  body * {
+    cursor: none !important;
+  }
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
 }
 
 /**
- * Scéna má stejný poměr jako fotka (3:2). Centrujeme přes `translate`
- * (ne přes grid — ten by přetečení ořízl jen zespodu).
- *
- * Základ je „contain“: celá fotka se vejde do okna, takže na tabletu i v na výšku
- * je vidět všech sedm hotspotů. Prázdno kolem vyplní rozmazaná kopie fotky.
+ * Scéna má poměr fotky (3:2). Centrujeme přes `translate` (grid by přetečení
+ * ořízl jen zespodu). Základ je „contain“ — na tabletu a na výšku je vidět celá
+ * fotka i všech sedm hotspotů; na širokém monitoru se roztáhne přes celé okno.
  */
 .scene {
   position: absolute;
@@ -34,7 +55,6 @@ body,
   will-change: transform, filter;
 }
 
-/* Na displejích širších než fotka ji roztáhneme přes celé okno (fullbleed jako na PC) */
 @media (min-aspect-ratio: 3/2) {
   .scene {
     width: max(100vw, calc(100vh * 1.5));
@@ -42,34 +62,29 @@ body,
   }
 }
 
-/* dotyková zařízení: menší dron, ať nepřerůstá scénu */
-@media (max-width: 1023px) {
-  .drone-bank > svg {
-    width: 104px;
-    height: 60px;
-  }
-}
-
-/* z denní fotky uděláme noční soumrak */
+/* z denní fotky uděláme noc */
 .twilight {
-  filter: brightness(0.42) contrast(1.22) saturate(1.15);
+  filter: brightness(0.4) contrast(1.25) saturate(1.1);
 }
 
-/* dron: kotva drží pozici na trase, float bobbing, bank náklon podle směru letu */
+/* ---------- dron ---------- */
 .drone-anchor {
   position: absolute;
-  transition: opacity 0.55s ease;
+  transition: opacity 0.6s ease;
   will-change: left, top;
 }
 .drone-float {
   transform: translate(-50%, -50%);
-  animation: float 3.6s ease-in-out infinite;
+  animation: float 4.2s ease-in-out infinite;
 }
 .drone-bank {
-  transition: transform 0.3s ease-out;
+  transition: transform 0.35s ease-out;
 }
-.beam {
-  transition: opacity 0.4s ease;
+@media (max-width: 1023px) {
+  .drone-bank > svg {
+    width: 108px;
+    height: 62px;
+  }
 }
 @keyframes float {
   0%,
@@ -77,16 +92,18 @@ body,
     transform: translate(-50%, -50%) translateY(0);
   }
   50% {
-    transform: translate(-50%, -50%) translateY(-8px);
+    transform: translate(-50%, -50%) translateY(-9px);
   }
 }
 
-/* rotory */
 .rotor {
-  animation: spin 0.55s linear infinite;
+  animation: spin 0.5s linear infinite;
+  /* bez fill-box by se listy točily kolem středu celého SVG, ne kolem své vrtule */
+  transform-box: fill-box;
+  transform-origin: center;
 }
 .rotor--fast {
-  animation-duration: 0.18s;
+  animation-duration: 0.16s;
 }
 @keyframes spin {
   to {
@@ -94,7 +111,6 @@ body,
   }
 }
 
-/* poziční světla */
 .led {
   animation: blink 1.6s ease-in-out infinite;
 }
@@ -109,34 +125,107 @@ body,
   }
   55%,
   90% {
-    opacity: 0.15;
+    opacity: 0.12;
   }
 }
 
-/* pulz kolem hotspotu */
+/* ---------- hotspoty ---------- */
 .ping {
-  animation: ping 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation: ping 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 @keyframes ping {
   0% {
     transform: scale(1);
-    opacity: 0.7;
+    opacity: 0.65;
   }
   75%,
   100% {
-    transform: scale(2.6);
+    transform: scale(2.8);
     opacity: 0;
   }
 }
 
-/* plazivá tečkovaná trasa */
+/* plazivá stopa po trase */
 .dash {
-  animation: dash 22s linear infinite;
+  animation: dash 26s linear infinite;
 }
 @keyframes dash {
   to {
-    stroke-dashoffset: -380;
+    stroke-dashoffset: -400;
   }
+}
+
+/* ---------- filmové vrstvy ---------- */
+.grain {
+  position: absolute;
+  inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+  animation: grain 0.7s steps(4) infinite;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+}
+@keyframes grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-3%, 2%);
+  }
+  50% {
+    transform: translate(2%, -3%);
+  }
+  75% {
+    transform: translate(-2%, -2%);
+  }
+  100% {
+    transform: translate(3%, 3%);
+  }
+}
+
+/* jemné světélkování textů a linek */
+.shimmer {
+  background: linear-gradient(
+    100deg,
+    var(--color-champagne) 20%,
+    #fff 42%,
+    var(--color-gold) 58%,
+    var(--color-champagne) 80%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 7s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+/* ---------- vlastní kurzor ---------- */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  will-change: transform;
+}
+
+/* ---------- scrollbar v panelu místnosti ---------- */
+.room-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(217, 183, 121, 0.45) transparent;
+}
+.room-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.room-scroll::-webkit-scrollbar-thumb {
+  background: rgba(217, 183, 121, 0.45);
+  border-radius: 99px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -144,7 +233,9 @@ body,
   .ping,
   .dash,
   .led,
-  .drone-float {
+  .drone-float,
+  .grain,
+  .shimmer {
     animation: none;
   }
 }
