@@ -1,70 +1,68 @@
 import { motion } from 'motion/react'
-import type { Room } from '../data/rooms'
-import { RoomIcon } from './Icons'
+import type { Spot } from '../data/spots'
+import { Icon } from './Icons'
 
 type Props = {
-  room: Room
+  spot: Spot
   index: number
-  active: boolean
   visible: boolean
-  dimmed: boolean
-  onSelect: (room: Room) => void
+  onSelect: (spot: Spot) => void
 }
 
 const ease = [0.22, 1, 0.36, 1] as const
 
-export function Hotspot({ room, index, active, visible, dimmed, onSelect }: Props) {
-  /** u pravého okraje se karta sklopí doleva, ať nevyjede ze scény */
-  const flip = room.x > 72
+/**
+ * Bod: bílý kroužek s tmavým lemem + stínem, aby byl čitelný na světlé obloze
+ * i na tmavé stěně. Uvnitř plný bod, po najetí ikona + glass štítek s názvem.
+ */
+export function Hotspot({ spot, index, visible, onSelect }: Props) {
+  const flip = spot.x > 68
 
   return (
     <motion.button
       type="button"
-      onClick={() => onSelect(room)}
+      onClick={() => onSelect(spot)}
       className="group absolute z-20 -translate-x-1/2 -translate-y-1/2"
-      style={{
-        left: `${room.x}%`,
-        top: `${room.y}%`,
-        pointerEvents: visible ? 'auto' : 'none',
-      }}
+      style={{ left: `${spot.x}%`, top: `${spot.y}%`, pointerEvents: visible ? 'auto' : 'none' }}
       initial={false}
-      animate={{
-        opacity: visible ? (dimmed ? 0.35 : 1) : 0,
-        scale: visible ? (active ? 1.05 : 1) : 0.9,
-      }}
-      transition={{ duration: 0.5, delay: visible && !dimmed ? index * 0.06 : 0, ease }}
-      aria-label={`${room.label} — ${room.tagline}`}
+      animate={{ opacity: visible ? 1 : 0, scale: visible ? 1 : 0.8 }}
+      transition={{ duration: 0.6, delay: visible ? index * 0.08 : 0, ease }}
+      aria-label={`${spot.label} — ${spot.tagline}`}
     >
-      {/* tečka (na dotyk má kolem sebe větší terč) */}
-      <span className="relative flex h-5 w-5 items-center justify-center">
-        <span className="absolute -inset-4" />
-        <span className="absolute h-5 w-5 rounded-full border border-white/70 bg-white/10 backdrop-blur-sm transition duration-300 group-hover:scale-125 group-hover:border-white group-hover:bg-white/25" />
-        <span className="bg-gold absolute h-1.5 w-1.5 rounded-full shadow-[0_0_12px_3px_rgba(217,183,121,.8)]" />
-        <span className="ping border-gold/70 absolute h-5 w-5 rounded-full border" />
+      <span
+        className="relative flex h-11 w-11 items-center justify-center"
+        style={{ filter: 'drop-shadow(0 3px 7px rgba(0,0,0,.6))' }}
+      >
+        {/* pulz */}
+        <span className="ping absolute h-11 w-11 rounded-full border border-white/85" />
+
+        {/* kroužek: bílý okraj + tmavý lem uvnitř i vně + jemné ztmavení pozadí */}
+        <span className="absolute h-9 w-9 rounded-full border-2 border-white bg-black/30 ring-1 ring-black/40 backdrop-blur-[2px] transition-all duration-300 group-hover:h-11 group-hover:w-11 group-hover:bg-black/45" />
+
+        {/* střed: plný bod → ikona */}
+        <span className="relative grid place-items-center text-white">
+          <span className="h-2 w-2 rounded-full bg-white shadow-[0_0_0_2px_rgba(0,0,0,.45)] transition-all duration-200 group-hover:scale-0 group-hover:opacity-0" />
+          <Icon
+            name={spot.icon}
+            className="absolute h-4 w-4 scale-50 opacity-0 transition duration-300 group-hover:scale-100 group-hover:opacity-100"
+          />
+        </span>
       </span>
 
-      {/* karta */}
+      {/* glass štítek s názvem (tmavé sklo → čitelné na všem) */}
       <span
         className={[
-          'pointer-events-none absolute bottom-[24px] flex items-center gap-2.5 rounded-lg border px-2.5 py-2 whitespace-nowrap backdrop-blur-xl md:gap-3 md:rounded-xl md:px-3.5 md:py-2.5',
-          'bg-ink/70 shadow-[0_20px_50px_-20px_rgba(0,0,0,.95)] transition duration-300',
-          'group-hover:-translate-y-1 group-hover:border-white/30',
-          active ? 'border-gold/60' : 'border-white/10',
-          flip ? 'right-1' : 'left-1',
+          'pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center gap-2 rounded-full border border-white/15 bg-black/55 px-3.5 py-1.5 whitespace-nowrap shadow-lg backdrop-blur-md',
+          'opacity-0 transition-all duration-300 group-hover:opacity-100',
+          flip
+            ? 'right-[52px] translate-x-2 group-hover:translate-x-0'
+            : 'left-[52px] -translate-x-2 group-hover:translate-x-0',
         ].join(' ')}
       >
-        <span className="text-gold/80 grid h-7 w-7 shrink-0 place-items-center rounded-md border border-white/10 bg-white/5 md:h-9 md:w-9 md:rounded-lg">
-          <RoomIcon name={room.icon} className="h-4 w-4 md:h-5 md:w-5" />
+        <span className="text-[9px] font-medium tracking-[0.14em] text-white/60 tabular-nums">
+          {spot.no}
         </span>
-        <span className="flex flex-col text-left leading-tight">
-          <span className="flex items-center gap-1.5">
-            <span className="text-gold/70 text-[9px] tabular-nums">{room.no}</span>
-            <span className="text-[9px] font-medium tracking-[0.18em] text-white/55 md:text-[10px]">
-              {room.label}
-            </span>
-          </span>
-          <span className="text-[11px] font-medium text-white md:text-[13px]">{room.tagline}</span>
-        </span>
+        <span className="text-[12px] font-medium tracking-wide text-white">{spot.label}</span>
       </span>
     </motion.button>
   )

@@ -5,22 +5,27 @@ export const SITE = {
   initials: 'LP',
   role: 'LUXURY REAL ESTATE',
   signature: 'L. Pambo',
-  tagline: 'Tvůj partner pro nemovitosti, které se neinzerují',
-  heroKicker: 'VÍTEJTE V MÉM SVĚTĚ',
-  heroTitle: ['Prohlédni si.', 'Poznej mě.'],
-  heroText:
-    'Sedm místností, sedm částí mého příběhu. Vyber si kteroukoli — dron k ní doletí a otevře ji.',
-  nav: ['DOMŮ', 'PORTFOLIO', 'O MNĚ', 'INVESTICE', 'KONTAKT'],
+  nav: ['REZIDENCE', 'GALERIE', 'O NÁS', 'KONTAKT'],
+
+  /** Titulek nemovitosti */
+  property: {
+    name: 'Villa Mallorca',
+    location: 'Mallorca · Baleárské ostrovy',
+    price: '4 250 000 €',
+    hero: 'Kde pevnina končí a začíná výhled.',
+    intro:
+      'Prohlédni si celou vilu — klikni na kterýkoli bod na fotce a otevře se detail daného místa.',
+    facts: [
+      { value: '640 m²', label: 'Obytná plocha' },
+      { value: '2 400 m²', label: 'Pozemek' },
+      { value: '5', label: 'Ložnice' },
+      { value: '180°', label: 'Výhled na moře' },
+    ],
+  },
+
   contact: {
     phone: '+420 777 123 456',
     email: 'lambo@pambo.re',
     address: 'Pařížská 12, Praha 1',
   },
-  /** Čísla, která běží pod hero textem */
-  marquee: [
-    { value: '1,4 mld. Kč', label: 'Zobchodováno' },
-    { value: '212', label: 'Uzavřených obchodů' },
-    { value: '27 dní', label: 'Průměrný prodej' },
-    { value: '98 %', label: 'Dosažená cena' },
-  ],
 } as const
